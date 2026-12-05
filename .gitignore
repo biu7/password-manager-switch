@@ -13,4 +13,3 @@ work/
 *.keystore
 *.jks
 *.p12
-!/signing/release.p12

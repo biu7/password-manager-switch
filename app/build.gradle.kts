@@ -28,7 +28,7 @@ android {
         storeFile = rootProject.file(".signing/debug.keystore")
     }
     signingConfigs.create("release") {
-        storeFile = rootProject.file("signing/release.p12")
+        storeFile = rootProject.file(".signing/release.p12")
         storeType = "PKCS12"
         storePassword = releasePassword
         keyAlias = "release"

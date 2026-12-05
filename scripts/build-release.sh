@@ -4,6 +4,10 @@ set -euo pipefail
 : "${RELEASE_TAG:?请设置 RELEASE_TAG，例如 v1.0.2-beat.1}"
 : "${BUILD_NUMBER:?请设置正整数 BUILD_NUMBER}"
 : "${ANDROID_KEYSTORE_PASSWORD:?请配置 ANDROID_KEYSTORE_PASSWORD}"
+if [[ ! -s .signing/release.p12 ]]; then
+  echo '缺少 .signing/release.p12：本地请先生成或放回发布证书，CI 请配置 ANDROID_KEYSTORE_BASE64。' >&2
+  exit 1
+fi
 
 gradle --no-daemon --no-configuration-cache lintRelease testReleaseUnitTest assembleRelease
 

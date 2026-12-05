@@ -2,7 +2,8 @@
 set -euo pipefail
 umask 077
 
-keystore=signing/release.p12
+# 私钥和密码只保存在本地 .signing/（不入库）与 GitHub Secret；仓库只保留公开证书指纹。
+keystore=.signing/release.p12
 password_file=.signing/release-password
 if [[ -e "$keystore" || -e "$password_file" ]]; then
   echo '发布证书或密码已存在，拒绝覆盖。' >&2
@@ -22,10 +23,11 @@ keytool -genkeypair \
   -storetype PKCS12 -keystore "$keystore" \
   -storepass:file "$password_file" -keypass:file "$password_file" \
   -alias release -keyalg RSA -keysize 4096 -sigalg SHA256withRSA \
-  -validity 10000 -dname 'CN=Password Manager Switch, O=cr-zhichen, C=CN'
+  -validity 10000 -dname 'CN=Password Manager Switch'
 
 keytool -exportcert -keystore "$keystore" \
   -storepass:file "$password_file" -alias release \
   | shasum -a 256 | awk '{print $1}' > signing/certificate-sha256.txt
-chmod 644 "$keystore" signing/certificate-sha256.txt
-echo '已生成加密证书 signing/release.p12；密码保存在 .signing/release-password，请单独备份。'
+chmod 644 signing/certificate-sha256.txt
+echo '已生成 .signing/release.p12 与 .signing/release-password（均不入库），请离线备份两者；'
+echo '已更新公开指纹 signing/certificate-sha256.txt，请提交该文件。'
