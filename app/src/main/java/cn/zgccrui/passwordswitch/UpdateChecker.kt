@@ -59,7 +59,7 @@ internal data class ReleaseCandidate(
 )
 
 internal object UpdatePolicy {
-    const val REPOSITORY = "cr-zhichen/password-manager-switch"
+    const val REPOSITORY = "biu7/password-manager-switch"
 
     fun select(currentVersion: String, releases: List<ReleaseCandidate>): AppUpdate? {
         val current = requireNotNull(ReleaseVersion.parse(currentVersion)) { "无法识别当前版本号" }

@@ -2,7 +2,7 @@
 
 一个通过 Shizuku 查看、切换默认密码管理器的原生 Android 工具。针对 HyperOS 中第三方密码管理器设置入口不可用的情况，无需 root，无需手动输入包名。
 
-[下载最新版](https://github.com/cr-zhichen/password-manager-switch/releases/latest) · [MIT 许可证](LICENSE)
+[下载最新版](https://github.com/biu7/password-manager-switch/releases/latest) · [MIT 许可证](LICENSE)
 
 <img src="docs/screenshots/configured.jpg" width="260" alt="已读取 1Password 系统配置"> <img src="docs/screenshots/provider-picker.jpg" width="260" alt="从已安装应用中选择凭据提供者">
 
@@ -68,13 +68,15 @@ ANDROID_SERIAL=<设备序列号> mise run install
 - `main` 推送、PR 和手动触发 CI：Android Lint、设置事务/更新策略测试、工作流/脚本静态检查、调试 APK 构建。
 - 推送 `v*` 标签触发 Release：验证标签、运行检查、正式签名、核对包名/版本/证书，发布 APK 和 SHA-256。预发布标签会标记为 prerelease，正式版更新不会跳到预发布版。
 - `versionName` 来自标签，`versionCode` 为 `1000 + GitHub Release workflow run_number`，随发布工作流递增。不要删除重建 Release 工作流导致计数回退。
-- `signing/release.p12` 是 AES-256 加密的 PKCS#12，按背屏项目方式入库；`signing/certificate-sha256.txt` 是公开证书指纹。
-- 独立的 48 字节随机密码保存在本地 `.signing/release-password`（不入库），同时配置在 GitHub `release` Environment 的 `ANDROID_KEYSTORE_PASSWORD` Secret。证书和密码需分别备份；后续版本继续使用同一发布证书。
+- 发布私钥 `.signing/release.p12`（AES-256 加密的 PKCS#12）和 48 字节随机密码 `.signing/release-password` 只保存在本地（不入库）与 GitHub `release` Environment 的 Secret：`ANDROID_KEYSTORE_BASE64`（私钥 Base64）、`ANDROID_KEYSTORE_PASSWORD`（密码）。Release 工作流运行时从 Secret 还原私钥。
+- 仓库只保留公开证书指纹 `signing/certificate-sha256.txt`，发布时核对 APK 签名与之一致。私钥和密码需离线备份；丢失后无法再发布可覆盖安装的更新。
 
-首次生成（已有文件时拒绝覆盖）：
+首次生成（已有文件时拒绝覆盖），然后提交 `signing/certificate-sha256.txt`：
 
 ```sh
 mise run signing:generate-release
+gh api -X PUT repos/{owner}/{repo}/environments/release
+base64 < .signing/release.p12 | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --env release
 gh secret set ANDROID_KEYSTORE_PASSWORD --env release < .signing/release-password
 ```
 

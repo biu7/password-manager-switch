@@ -9,7 +9,7 @@ class UpdatePolicyTest {
     private fun release(tag: String, prerelease: Boolean = '-' in tag): ReleaseCandidate {
         val name = "password-manager-switch-$tag.apk"
         return ReleaseCandidate(tag, false, prerelease, listOf(ReleaseAsset(
-            name, "https://github.com/cr-zhichen/password-manager-switch/releases/download/$tag/$name", 1024,
+            name, "https://github.com/${UpdatePolicy.REPOSITORY}/releases/download/$tag/$name", 1024,
         )))
     }
 
@@ -58,6 +58,7 @@ class UpdatePolicyTest {
             asset.copy(url = "https://example.com/update.apk"),
             asset.copy(url = asset.url.replace("https://", "http://")),
             asset.copy(url = asset.url.replace("v1.0.3/", "v1.0.2/")),
+            asset.copy(url = asset.url.replace(UpdatePolicy.REPOSITORY, "cr-zhichen/password-manager-switch")),
             asset.copy(name = "source.zip"),
         )) {
             assertNull(UpdatePolicy.select("1.0.2", listOf(candidate.copy(assets = listOf(badAsset)))))

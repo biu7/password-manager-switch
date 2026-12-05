@@ -81,6 +81,10 @@ run = ["actionlint .github/workflows/*.yml", "shellcheck scripts/*.sh"]
 description = "生成独立加密发布证书与本地随机密码，不覆盖已有文件"
 run = "bash scripts/generate-release-key.sh"
 
+[tasks."signing:restore-release"]
+description = "CI 从 ANDROID_KEYSTORE_BASE64 还原发布证书，不覆盖已有文件"
+run = "bash scripts/restore-release-key.sh"
+
 [tasks."release:validate-tag"]
 description = "确认发布 Tag 指向当前提交"
 run = '''
